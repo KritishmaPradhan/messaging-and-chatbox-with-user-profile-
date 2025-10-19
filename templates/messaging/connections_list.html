@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connections - Chat Platform{% endblock %}
+
+{% block content %}
+<div class="connections-container">
+    <div class="connections-header">
+        <h1>Your Connections</h1>
+        <p class="subtitle">Select a connection to start chatting</p>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" id="connectionSearch" class="search-input" placeholder="Search connections...">
+    </div>
+    
+    <!-- Connections Grid -->
+    <div class="connections-grid" id="connectionsGrid">
+        {% if connections %}
+            {% for connection in connections %}
+            <a href="{% url 'messaging:chat' connection.id %}" class="connection-card">
+                <div class="connection-avatar">
+                    {% if connection.profile.profile_picture %}
+                    <img src="{{ connection.profile.profile_picture.url }}" alt="{{ connection.username }}">
+                    {% else %}
+                    <div class="avatar-circle-lg">{{ connection.username.0|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="connection-info">
+                    <h3>
+                        {{ connection.first_name }} {{ connection.last_name }}
+                        {% if not connection.first_name %}
+                            {{ connection.username }}
+                        {% endif %}
+                    </h3>
+                    <p class="connection-username">@{{ connection.username }}</p>
+                    {% if connection.profile.is_verified %}
+                    <span class="badge badge-verified">✓ Verified</span>
+                    {% endif %}
+                </div>
+                <div class="connection-action">
+                    <span class="chat-icon">💬</span>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <h2>No connections yet</h2>
+                <p>You need to connect with other users first before you can chat with them.</p>
+                <p class="help-text">Connect with users through random chats and send connection requests!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/connections.js' %}"></script>
+{% endblock %}

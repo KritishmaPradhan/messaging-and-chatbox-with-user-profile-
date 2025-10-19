@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Chat Platform{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {% if user.profile.profile_picture %}
+                <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}">
+                {% else %}
+                <div class="avatar-placeholder">{{ user.username.0|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <h1>{{ user.username }}</h1>
+                <p class="profile-email">{{ user.email }}</p>
+                {% if user.profile.is_verified %}
+                <span class="badge badge-verified">✓ Verified</span>
+                {% else %}
+                <span class="badge badge-unverified">Not Verified</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="profile-details">
+            <h2>Profile Details</h2>
+            <div class="detail-row">
+                <span class="detail-label">Full Name:</span>
+                <span class="detail-value">{{ user.first_name }} {{ user.last_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Bio:</span>
+                <span class="detail-value">{{ user.profile.bio|default:"No bio added yet" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Verification Status:</span>
+                <span class="detail-value">{{ user.profile.get_verification_status_display }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Member Since:</span>
+                <span class="detail-value">{{ user.date_joined|date:"F d, Y" }}</span>
+            </div>
+        </div>
+        
+        <div class="profile-actions">
+            <a href="#" class="btn btn-primary">Edit Profile</a>
+            <a href="#" class="btn btn-secondary">Upload Verification</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

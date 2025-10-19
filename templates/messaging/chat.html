@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ other_user.username }} - Chat Platform{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <a href="{% url 'messaging:inbox' %}" class="back-btn">← Back</a>
+        <div class="chat-user-info">
+            <div class="chat-avatar">
+                {% if other_user.profile.profile_picture %}
+                <img src="{{ other_user.profile.profile_picture.url }}" alt="{{ other_user.username }}">
+                {% else %}
+                <div class="avatar-circle">{{ other_user.username.0|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="chat-user-details">
+                <h2>
+                    {{ other_user.first_name }} {{ other_user.last_name }}
+                    {% if not other_user.first_name %}
+                        {{ other_user.username }}
+                    {% endif %}
+                </h2>
+                {% if other_user.profile.is_verified %}
+                <span class="verified-badge">✓ Verified</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Messages Area -->
+    <div class="messages-area" id="messagesArea">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="message {% if message.sender == user %}message-sent{% else %}message-received{% endif %}">
+                <div class="message-content">
+                    <p>{{ message.content }}</p>
+                    <span class="message-time">{{ message.timestamp|date:"g:i A" }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-messages-placeholder">
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Message Input -->
+    <div class="message-input-container">
+        <form id="messageForm" class="message-form">
+            {% csrf_token %}
+            <textarea 
+                id="messageInput" 
+                class="message-input" 
+                placeholder="Type a message..." 
+                rows="1"
+                required
+            ></textarea>
+            <button type="submit" class="send-btn" id="sendBtn">
+                <span>➤</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const otherUserId = {{ other_user.id }};
+    const currentUsername = "{{ user.username }}";
+</script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inbox - Chat Platform{% endblock %}
+
+{% block content %}
+<div class="messaging-container">
+    <div class="inbox-header">
+        <h1>Messages</h1>
+        <a href="{% url 'messaging:connections_list' %}" class="btn btn-primary">
+            <span>➕</span> New Chat
+        </a>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search your connections...">
+        <div id="searchResults" class="search-results"></div>
+    </div>
+    
+    <!-- Conversations List -->
+    <div class="conversations-list">
+        {% if conversation_data %}
+            {% for data in conversation_data %}
+            <a href="{% url 'messaging:chat' data.other_user.id %}" class="conversation-item">
+                <div class="conversation-avatar">
+                    {% if data.other_user.profile.profile_picture %}
+                    <img src="{{ data.other_user.profile.profile_picture.url }}" alt="{{ data.other_user.username }}">
+                    {% else %}
+                    <div class="avatar-circle">{{ data.other_user.username.0|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="conversation-content">
+                    <div class="conversation-header">
+                        <h3 class="conversation-name">
+                            {{ data.other_user.first_name }} {{ data.other_user.last_name }}
+                            {% if not data.other_user.first_name %}
+                                {{ data.other_user.username }}
+                            {% endif %}
+                        </h3>
+                        {% if data.last_message %}
+                        <span class="conversation-time">{{ data.last_message.timestamp|timesince }} ago</span>
+                        {% endif %}
+                    </div>
+                    <div class="conversation-preview">
+                        {% if data.last_message %}
+                            <p class="last-message">
+                                {% if data.last_message.sender == user %}
+                                    <span class="you-label">You: </span>
+                                {% endif %}
+                                {{ data.last_message.content|truncatewords:10 }}
+                            </p>
+                        {% else %}
+                            <p class="no-messages">No messages yet</p>
+                        {% endif %}
+                        {% if data.unread_count > 0 %}
+                        <span class="unread-badge">{{ data.unread_count }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">💬</div>
+                <h2>No conversations yet</h2>
+                <p>Start a conversation with your connections!</p>
+                <a href="{% url 'messaging:connections_list' %}" class="btn btn-primary">Browse Connections</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/inbox.js' %}"></script>
+{% endblock %}
